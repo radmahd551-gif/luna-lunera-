@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luna Lunera | Chocolatería</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --morado-deep: #4b0082;
+            --morado-ia: #8b5cf6;
+            --azul-neon: #00f2ff;
+            --gris-luna: #f8fafc;
+            --blanco-puro: #ffffff;
+        }
+
+        body { font-family: 'Montserrat', sans-serif; margin: 0; background-color: var(--gris-luna); color: #1e293b; overflow-x: hidden; }
+
+        header {
+            background: linear-gradient(180deg, var(--morado-deep) 0%, var(--morado-ia) 100%);
+            min-height: 85vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: white; text-align: center; padding: 0 20px;
+            clip-path: ellipse(150% 100% at 50% 0%);
+            position: relative; z-index: 10;
+        }
+
+        h1 { font-family: 'Pacifico', cursive; font-size: 6rem; margin: 0; filter: drop-shadow(0 0 15px var(--azul-neon)); }
+        .slogan { font-size: 1.8rem; font-weight: 300; letter-spacing: 3px; border-top: 2px solid var(--azul-neon); padding-top: 20px; margin-top: 10px; }
+
+        .container { max-width: 1300px; margin: 80px auto 100px; padding: 20px; position: relative; z-index: 20; }
+
+        .cart-ui {
+            position: fixed; bottom: 30px; right: 30px; background: var(--blanco-puro);
+            padding: 15px 25px; border-radius: 40px; box-shadow: 0 0 25px rgba(0, 242, 255, 0.4);
+            border: 3px solid var(--azul-neon); z-index: 9999; display: flex; gap: 20px; align-items: center;
+        }
+
+        .checkout-btn { background: #25d366; color: white; border: none; padding: 10px 20px; border-radius: 20px; font-weight: 800; cursor: pointer; }
+
+        .section-box { margin-bottom: 100px; }
+        .section-title { font-size: 2.8rem; color: var(--morado-deep); margin-bottom: 40px; border-left: 12px solid var(--azul-neon); padding-left: 20px; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; }
+
+        .card {
+            background: var(--blanco-puro); border-radius: 35px; overflow: hidden;
+            transition: all 0.4s ease; position: relative;
+            border: 4px solid transparent;
+            background-image: linear-gradient(white, white), linear-gradient(135deg, var(--azul-neon), var(--morado-ia));
+            background-origin: border-box; background-clip: content-box, border-box;
+        }
+
+        .card:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(139, 92, 246, 0.5); }
+        .card img { width: 100%; height: 250px; object-fit: cover; }
+        .card-content { padding: 30px; }
+        .card h3 { margin: 0 0 12px; color: var(--morado-deep); font-size: 1.5rem; font-weight: 800; }
+        .card p { font-size: 0.9rem; color: #475569; line-height: 1.6; margin-bottom: 15px; min-height: 80px; }
+        .price-tag { color: var(--morado-ia); font-size: 1.8rem; font-weight: 800; margin-bottom: 20px; }
+        .btn-add { width: 100%; background: var(--azul-neon); color: var(--morado-deep); border: none; padding: 14px; border-radius: 18px; font-weight: 800; cursor: pointer; }
+
+        /* FOOTER ESTILO CANVA */
+        footer {
+            background: var(--morado-deep);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            border-top: 5px solid var(--azul-neon);
+        }
+
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-section h4 { color: var(--azul-neon); font-size: 1.5rem; margin-bottom: 20px; }
+        .footer-section p { line-height: 1.8; opacity: 0.9; }
+        .social-links { font-size: 1.5rem; margin-top: 20px; }
+        .social-links a { color: white; margin: 0 15px; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div class="cart-ui">
+        <div style="font-weight: 800;">🛒 <span id="count">0</span> | <span style="color: var(--morado-ia)">$ <span id="total">0.00</span></span></div>
+        <button class="checkout-btn" onclick="sendWhatsApp()">Finalizar Pedido ✅</button>
+    </div>
+
+    <header>
+        <h1>Luna Lunera</h1>
+        <div class="slogan">"El abrazo más dulce del invierno" ❄️✨</div>
+    </header>
+
+    <div class="container">
+        <div class="section-box"><h2 class="section-title">Cafés</h2><div class="grid" id="cafes"></div></div>
+        <div class="section-box"><h2 class="section-title">Chocolates Clásicos</h2><div class="grid" id="clasicos"></div></div>
+        <div class="section-box"><h2 class="section-title">Ediciones Especiales</h2><div class="grid" id="especiales"></div></div>
+        <div class="section-box"><h2 class="section-title">Toppings</h2><div class="grid" id="toppings"></div></div>
+        <div class="section-box"><h2 class="section-title">Aperitivos</h2><div class="grid" id="aperitivos"></div></div>
+        <div class="section-box"><h2 class="section-title">Barras de Chocolate 240g</h2><div class="grid" id="barras"></div></div>
+        <div class="section-box"><h2 class="section-title">Cajas de bombones</h2><div class="grid" id="bombones"></div></div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Visítanos</h4>
+                <p>Calle de la Luna, 123<br>Madrid, España<br>El refugio más cálido de la ciudad.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Horario</h4>
+                <p>Lunes a Viernes: 08:00 - 21:00<br>Sábados y Domingos: 09:00 - 22:00</p>
+            </div>
+            <div class="footer-section">
+                <h4>Contacto</h4>
+                <p>Tel: +34 614 97 81 31<br>Email: hola@lunalunera.com</p>
+                <div class="social-links">
+                    <span>📸 Instagram</span> <span>📘 Facebook</span>
+                </div>
+            </div>
+        </div>
+        <p style="margin-top: 40px; opacity: 0.5;">&copy; 2024 Luna Lunera. Creado con magia e IA.</p>
+    </footer>
+
+    <script>
+        let total = 0; let count = 0;
+        function updateCart(p) { total += p; count++; document.getElementById('total').innerText = total.toFixed(2); document.getElementById('count').innerText = count; }
+        
+        function sendWhatsApp() {
+            if(count === 0) return alert("¡Añade algo rico!");
+            const phone = "34614978131"; 
+            const msg = `¡Hola Luna Lunera! ✨%0A%0AQuiero finalizar mi pedido de ${count} productos.%0A💰 *Total:* $${total.toFixed(2)}`;
+            window.open(`https://wa.me{phone}?text=${msg}`, '_blank');
+        }
+
+        const menu = {
+            cafes: [
+                {n: "Espresso Luna", d: "Carga doble de café arábica con notas de chocolate y nuez. ☕", p: 2.5, e: "🌑"},
+                {n: "Cappuccino Nube", d: "Espresso, leche vaporizada y una capa de espuma ultra cremosa. 🥛", p: 4.0, e: "☁️"},
+                {n: "Latte Vainilla", d: "Café con leche largo infusionado con vainilla natural de Madagascar. 🌼", p: 4.5, e: "🍦"},
+                {n: "Mocha Lunera", d: "Deliciosa mezcla de nuestro chocolate clásico y un shot de espresso. 🍫", p: 5.0, e: "🌗"},
+                {n: "Macchiato Toffee", d: "Café 'manchado' con leche y un espiral de caramelo quemado. 🍯", p: 5.2, e: "🍮"},
+                {n: "Café de Olla", d: "Preparado en barro con canela, piloncillo y cáscara de naranja. 🏺", p: 3.5, e: "🪵"},
+                {n: "Affogato Real", d: "Una bola de helado de vainilla bañada por un espresso recién hecho. 🍨", p: 6.0, e: "✨"},
+                {n: "Flat White", d: "Proporción perfecta de café y leche sedosa sin espuma gruesa. 🥛", p: 4.2, e: "🇦🇺"},
+                {n: "Iced Blue", d: "Café frío con hielo, leche y un toque de mora azul silvestre. 🧊", p: 4.8, e: "💙"},
+                {n: "Bombón Coffee", d: "Capas de leche condensada, espresso fuerte y espuma de leche. 🍼", p: 4.5, e: "🍬"}
+            ],
+            clasicos: [
+                {n: "Suizo 70%", d: "Cacao de origen seleccionado fundido con leche entera cremosa. 🍫", p: 5.5, e: "☕"},
+                {n: "Vainilla Real", d: "Chocolate suave con infusión de vainas de vainilla de Madagascar. 🍦", p: 5.8, e: "🌼"},
+                {n: "Negro Intenso", d: "Puro cacao al 85% sin azúcares añadidos. 🖤", p: 6.0, e: "🍫"},
+                {n: "Canela Ceylán", d: "Receta tradicional con un toque sutil de canela y clavo de olor. 🪵", p: 5.5, e: "🍂"},
+                {n: "Menta Fresh", d: "Chocolate negro con extracto natural de menta piperita. 🌱", p: 6.2, e: "🍃"},
+                {n: "Avellana Silk", d: "Chocolate con leche mezclado con praliné de avellana europea. 🌰", p: 6.5, e: "🥜"},
+                {n: "Vienés Nata", d: "Chocolate espeso coronado con una montaña de nata artesanal. 🍨", p: 6.8, e: "☁️"},
+                {n: "Leche Junior", d: "Dulcificado con miel y extra de leche, ideal para niños. 🍼", p: 5.0, e: "🥤"},
+                {n: "Especiado Maya", d: "Basado en la receta original con cardamomo y jengibre. 🏺", p: 6.0, e: "✨"},
+                {n: "Blanco Velvet", d: "Manteca de cacao pura para una textura aterciopelada. ⚪", p: 6.5, e: "🥛"}
+            ],
+            especiales: [
+                {n: "Fuego Maya", d: "Base de chocolate negro al 80% infusionado con chiles seleccionados. 🔥", p: 7.0, e: "🌶️"},
+                {n: "Algodón Rosa", d: "Chocolate blanco cremoso mezclado con esencia de azúcar hilada. 🍭", p: 7.5, e: "☁️"},
+                {n: "Caramelo Salado", d: "Fusión de chocolate con leche y vetas de toffee casero con sal. 🌊", p: 7.2, e: "🍯"},
+                {n: "Coco-White Island", d: "Chocolate blanco belga con leche de coco y lluvia natural. 🥥", p: 7.0, e: "🌴"},
+                {n: "Crunchy Doritos", d: "Combinación audaz de chocolate y trozos crujientes de nachos de queso. 🧀", p: 8.0, e: "📐"},
+                {n: "Cheetos Fire Flamin'", d: "Chocolate oscuro con polvillo de Cheetos picantes crujientes. 🧡", p: 8.5, e: "🐆"},
+                {n: "Gummy Land", d: "Base de chocolate suizo con ositos de goma derretidos. 🧸", p: 7.8, e: "🌈"},
+                {n: "Pistacho Imperial", d: "Pasta de pistacho iraní 100% pura y chocolate blanco. 🟢", p: 8.9, e: "💎"},
+                {n: "Lavanda Dream", d: "Chocolate suave infusionado con flores orgánicas de lavanda. 💜", p: 7.0, e: "🌿"},
+                {n: "Galaxy Blueberry", d: "Chocolate blanco teñido con arándanos y purpurina plateada. 🌌", p: 8.0, e: "🌒"}
+            ],
+            toppings: [
+                {n: "Nube Suprema", d: "Bola gigante de algodón de azúcar con malvaviscos en su centro. 🍡", p: 4.5, e: "☁️"},
+                {n: "Rocas de Toffee", d: "Trozos de caramelo duro artesanal bañados en mantequilla salada. 🍬", p: 1.8, e: "🧈"},
+                {n: "Virutas de Oro", d: "Finas láminas de oro de 24 quilates totalmente comestibles. ✨", p: 5.0, e: "👑"},
+                {n: "Lluvia de Unicornio", d: "Mezcla de estrellas de azúcar neón y polvos brillantes. 🦄", p: 1.5, e: "🌈"},
+                {n: "Salsa Pistacho", d: "Concentrado de pistacho siciliano molido a piedra. 🟢", p: 2.5, e: "🦜"},
+                {n: "Oreo Dust", d: "Galleta negra triturada hasta lograr un polvo fino. 🍪", p: 1.2, e: "🖤"},
+                {n: "Nueces Miel", d: "Nueces de California recubiertas con miel de azahar. 🌳", p: 2.0, e: "🍯"},
+                {n: "Frambuesa Coulis", d: "Salsa de frambuesas frescas cocidas a fuego lento. 🍓", p: 1.5, e: "🩸"},
+                {n: "Perlas Plata", d: "Esferas de cereal recubiertas de azúcar metalizada plateada. 🔘", p: 2.2, e: "💍"},
+                {n: "Marshmallows XXL", d: "Cuatro nubes de azúcar gigantes tostadas con soplete. ☁️", p: 2.0, e: "🍡"},
+                {n: "Crema Avellana", d: "Pasta fluida de avellanas tostadas y cacao del Ecuador. 🌰", p: 1.8, e: "🍯"},
+                {n: "Polvo Galaxia", d: "Azúcar ultra fino con pigmentos azules y violetas naturales. 🌌", p: 2.0, e: "🌑"},
+                {n: "Coco Crunch", d: "Chips de coco deshidratado para máxima crocancia. 🥥", p: 1.2, e: "🏝️"},
+                {n: "Mini Brownies", d: "Dados de bizcocho húmedo con corazón fundente. 🍰", p: 2.5, e: "🧱"},
+                {n: "Canela Real", d: "Dos varas de canela de Ceylán para aromatizar. 🍂", p: 1.0, e: "🪵"},
+                {n: "Confeti Neon", d: "Círculos de oblea de colores vibrantes y divertidos. 🎊", p: 1.5, e: "🥳"}
+            ],
+            aperitivos: [
+                {n: "Magdalena Caramelo", d: "Bizcocho tierno con corazón líquido de dulce de leche. 🧁", p: 3.5, e: "🍮"},
+                {n: "Pretzels Choco", d: "Lazo salado horneado y bañado en chocolate negro. 🥨", p: 4.0, e: "🥨"},
+                {n: "Croissant Luna", d: "Hojaldre francés con 24 capas de mantequilla. 🥐", p: 3.5, e: "🥐"},
+                {n: "Donas Galaxia", d: "Glaseado morado/azul neón con estrellas de azúcar. 🍩", p: 3.2, e: "🌌"},
+                {n: "Cheesecake Noir", d: "Tarta de queso crema sobre base de galleta negra. 🍰", p: 7.0, e: "🧀"},
+                {n: "Muffin Arándano", d: "Bizcocho cargado de arándanos frescos. 🧁", p: 3.8, e: "🫐"},
+                {n: "Tarta Manzana", d: "Manzana fresca sobre crema pastelera recién horneada. 🥧", p: 5.8, e: "🍎"},
+                {n: "Waffles Miel", d: "Gofre estilo belga con baño de miel orgánica. 🧇", p: 7.5, e: "🍯"},
+                {n: "Pancakes Torre", d: "Tres tortitas esponjosas bañadas en sirope de arce. 🥞", p: 6.8, e: "🥞"},
+                {n: "Macarons Pack", d: "Tres bocados: pistacho, choco y frambuesa. 🥯", p: 6.5, e: "🇫🇷"},
+                {n: "Churros Hot", d: "Cuatro churros con azúcar y canela fina. 🥢", p: 4.5, e: "🥨"},
+                {n: "Galleta Chunk", d: "Cookie gigante con trozos de chocolate fundido. 🍪", p: 2.8, e: "🌾"},
+                {n: "Palitos Queso", d: "Masa hojaldrada rellena de parmesano y hierbas. 🥖", p: 4.2, e: "🧀"},
+                {n: "Brioche Nutella", d: "Pan dulce relleno de crema de avellana. 🥪", p: 5.5, e: "🌰"},
+                {n: "Brownie Fudge", d: "Bizcocho denso de chocolate puro con nueces. 🍰", p: 4.5, e: "🧱"}
+            ],
+            barras: Array(10).fill({n: "Barra de Chocolate", d: "Tableta de 240g de chocolate artesanal puro de origen. 📏", p: 12.0, e: "🍫"}),
+            bombones: [
+                {n: "Caja Luna Llena", d: "Selección de 24 bombones premium. 🌕", p: 30.0, e: "🎁"},
+                {n: "Caja Eclipse", d: "Colección de 12 bombones de chocolate negro amargo. 🌑", p: 18.0, e: "🖤"},
+                {n: "Caja Cometa", d: "12 bombones explosivos con rellenos frutales. ☄️", p: 18.0, e: "🌈"}
+            ]
+        };
+
+        function draw(id, list) {
+            const el = document.getElementById(id);
+            list.forEach((item, i) => {
+                el.innerHTML += `
+                    <div class="card">
+                        <img src="https://picsum.photos{item.n + i}/500/400" alt="img" loading="lazy">
+                        <div class="card-content">
+                            <h3>${item.e} ${item.n}</h3>
+                            <p>${item.d}</p>
+                            <div class="price-tag">$${item.p.toFixed(2)}</div>
+                            <button class="btn-add" onclick="updateCart(${item.p})">Añadir al Carrito</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        Object.keys(menu).forEach(key => draw(key, menu[key]));
+    </script>
+</body>
+</html>
